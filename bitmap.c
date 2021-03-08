@@ -1,0 +1,48 @@
+#include "bitmap.h"
+#include <stdlib.h>
+
+#define BITS_PW 32
+
+/*
+    What we want is an array of booleans, however we don't really need
+    an entire byte to represent whether or not something is true.
+    We can instead refer to each bit of an int as an element of our array.
+
+    ie: bit 35 would be in word 1, at bit 3 (both indexed from 0).
+    This also means if the size isn't a multiple of 32 we need to
+    allocate another word, even if we're only using one bit of it.
+*/
+Bitmap* allocate_bitmap(size_t bits){
+    if (bits == 0){return NULL;}
+    Bitmap* map = malloc(sizeof(Bitmap));
+    if (map == NULL){return NULL;}
+    map->size_bits = bits;
+    map->size_words = bits/BITS_PW + (bits%BITS_PW != 0);
+    map->words = calloc(map->size_words, sizeof(uint32_t));
+    if (map->words == NULL){
+        free(map);
+        return NULL;
+    }
+    return map;
+}
+
+int set_bit(Bitmap* map, size_t i, int val){
+    if (i >= map->size_bits){return -1;}
+    uint32_t mask = (uint32_t)1 << (i%BITS_PW);
+    // OR to set, AND with the inverse to unset
+    if (val){map->words[i/BITS_PW] |= mask;}
+    else {map->words[i/BITS_PW] &= ~mask;}
+    return 1;
+}
+
+int get_bit(Bitmap* map, size_t i){
+    if (i >= map->size_bits){return -1;}
+    return (map->words[i/BITS_PW] >> (i%BITS_PW)) & 1;
+}
+
+void free_bitmap(Bitmap* map){
+    free(map->words);
+    free(map);
+}
+
+// could add some set operations to this, ie AND two maps word by word
