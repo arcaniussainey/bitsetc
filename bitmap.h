@@ -13,4 +13,7 @@ Bitmap* allocate_bitmap(size_t bits);
 int set_bit(Bitmap* map, size_t i, int val);
 int get_bit(Bitmap* map, size_t i);
 void free_bitmap(Bitmap* map);
+int and_bitmap(Bitmap* map, Bitmap* o);
+int or_bitmap(Bitmap* map, Bitmap* o);
+int invert_bitmap(Bitmap* map);
 #endif

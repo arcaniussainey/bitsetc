@@ -46,3 +46,26 @@ void free_bitmap(Bitmap* map){
 }
 
 // could add some set operations to this, ie AND two maps word by word
+
+int and_bitmap(Bitmap* map, Bitmap* o){
+    if (map->size_bits != o->size_bits){return -1;}
+    for (size_t i=0; i<map->size_words; i++){
+        map->words[i] &= o->words[i];
+    }
+    return 1;
+}
+
+int or_bitmap(Bitmap* map, Bitmap* o){
+    if (map->size_bits != o->size_bits){return -1;}
+    for (size_t i=0; i<map->size_words; i++){
+        map->words[i] |= o->words[i];
+    }
+    return 1;
+}
+
+int invert_bitmap(Bitmap* map){
+    for (size_t i=0; i<map->size_words; i++){
+        map->words[i] = ~map->words[i];
+    }
+    return 1;
+}
