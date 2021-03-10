@@ -16,4 +16,5 @@ void free_bitmap(Bitmap* map);
 int and_bitmap(Bitmap* map, Bitmap* o);
 int or_bitmap(Bitmap* map, Bitmap* o);
 int invert_bitmap(Bitmap* map);
+size_t count_bits(Bitmap* map);
 #endif

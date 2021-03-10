@@ -14,6 +14,8 @@ int main(){
         if (i%32 == 31){printf(" ");}
     }
     printf("\n");
+    invert_bitmap(map);
+    printf("%zu set bits\n", count_bits(map));
     free_bitmap(map);
     return 0;
 }

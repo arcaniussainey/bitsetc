@@ -67,5 +67,26 @@ int invert_bitmap(Bitmap* map){
     for (size_t i=0; i<map->size_words; i++){
         map->words[i] = ~map->words[i];
     }
+    // we don't actually have all 32 bits in the last word, so clear the extras
+    size_t rem = map->size_bits%BITS_PW;
+    if (rem != 0){map->words[map->size_words-1] &= ((uint32_t)1 << rem)-1;}
     return 1;
+}
+
+/*
+    Subtracting one from an int flips the rightmost set bit and all
+    bits following it. Ie: 10110000 - 1 = 10101111.
+    AND the two and we're left with 10100000. So we can count the
+    number of times we can do this, rather than going through every bit.
+*/
+size_t count_bits(Bitmap* map){
+    size_t count = 0;
+    for (size_t i=0; i<map->size_words; i++){
+        uint32_t val = map->words[i];
+        while (val){
+            val &= val-1;
+            count++;
+        }
+    }
+    return count;
 }
