@@ -3,15 +3,7 @@
 
 #define BITS_PW 32
 
-/*
-    What we want is an array of booleans, however we don't really need
-    an entire byte to represent whether or not something is true.
-    We can instead refer to each bit of an int as an element of our array.
 
-    ie: bit 35 would be in word 1, at bit 3 (both indexed from 0).
-    This also means if the size isn't a multiple of 32 we need to
-    allocate another word, even if we're only using one bit of it.
-*/
 Bitmap* allocate_bitmap(size_t bits){
     if (bits == 0){return NULL;}
     Bitmap* map = malloc(sizeof(Bitmap));
