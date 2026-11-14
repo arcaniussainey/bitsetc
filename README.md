@@ -1,17 +1,32 @@
-# Bitmaps
+# A bitmap with 33 bits
 
-What we want is an array of booleans, however we don't really need
-    an entire byte to represent whether or not something is true.
-    We can instead refer to each bit of an int as an element of our array.
+```text
+                      word 0      word 1
+empty               00000000    00000000
+after inversion     ffffffff    00000001
+```
 
-    ie: bit 35 would be in word 1, at bit 3 (both indexed from 0).
-    This also means if the size isn't a multiple of 32 we need to
-    allocate another word, even if we're only using one bit of it.
+Why isn't the second word full of ones?
 
-Notably we need to account for the unused bits when inverting a map, else the number of set bits may be greater than the size of the map. The set operations modify the first map.
+We asked for 33 bits. The allocator gave us room for 64. If we simply
+invert both words, counting the members of our set will give us 31
+members we couldn't possibly have put there.
 
-````
-gcc bitmap.c main.c -o bitmap
-gcc bitmap.c test.c -o test
-./test
-````
+[bitmap.c](bitmap.c) clears the unused bits after inversion. That leaves
+the rest of the code free to count whole words. Intersection and union
+work a word at a time too, writing the result back into the first map.
+
+## Where the word ends
+
+For a zero-based index `i`, the word is `i / 32` and the bit within it
+is `i % 32`. At a size of exactly 32, every bit belongs to the set's
+storage. At 33, only bit zero of the new word is addressable.
+
+[The test](test.c) walks every size from 1 through 97. It inverts an
+empty map, intersects it with a map containing only the last bit, then
+checks that writing one position past the end fails.
+
+```sh
+cc bitmap.c test.c -o test && ./test
+cc bitmap.c main.c -o bitmap && ./bitmap
+```
